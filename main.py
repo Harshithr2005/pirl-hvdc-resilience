@@ -1,34 +1,14 @@
 from simulation import run_simulation
 from visualize import plot_results
 
-# -----------------------
-# No Attack
-# -----------------------
-time, V_real, V_measured, residual = run_simulation()
-plot_results(time, V_real, V_measured, residual, "No Attack")
+# Test cases
+scenarios = [
+    ("No Attack", None, 0),
+    ("Bias Attack", "bias", 10),
+    ("Scaling Attack", "scaling", 0.05),
+    ("Replay Attack", "replay", 0)
+]
 
-# -----------------------
-# Bias Attack
-# -----------------------
-time, V_real, V_measured, residual = run_simulation(
-    attack_type="bias",
-    magnitude=10
-)
-plot_results(time, V_real, V_measured, residual, "Bias Attack")
-
-# -----------------------
-# Scaling Attack
-# -----------------------
-time, V_real, V_measured, residual = run_simulation(
-    attack_type="scaling",
-    magnitude=0.05
-)
-plot_results(time, V_real, V_measured, residual, "Scaling Attack")
-
-# -----------------------
-# Replay Attack
-# -----------------------
-time, V_real, V_measured, residual = run_simulation(
-    attack_type="replay"
-)
-plot_results(time, V_real, V_measured, residual, "Replay Attack")
+for name, attack_type, mag in scenarios:
+    results = run_simulation(attack_type=attack_type, magnitude=mag)
+    plot_results(results, name)

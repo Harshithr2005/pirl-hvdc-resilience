@@ -2,6 +2,8 @@ import numpy as np
 from hvdc_model import DCHVDC
 from controller import DroopController
 from attack import FDIAttack
+from observer import VoltageObserver
+from detection import Detector
 
 def run_simulation(attack_type=None, magnitude=0):
 
@@ -9,18 +11,24 @@ def run_simulation(attack_type=None, magnitude=0):
     T = 3
     steps = int(T/dt)
 
-    hvdc = DCHVDC(C=0.01, V_init=400)
-    controller = DroopController(V_ref=400, K=0.5)
+    hvdc = DCHVDC()
+    controller = DroopController()
     attack = FDIAttack(attack_type=attack_type,
-                       magnitude=magnitude,
-                       start_time=1.0)
+                       magnitude=magnitude)
+    observer = VoltageObserver()
+    detector = Detector(threshold=5)
 
     I_out = 5
 
-    V_real_history = []
-    V_measured_history = []
-    residual_history = []
-    time = []
+    results = {
+        "time": [],
+        "V_real": [],
+        "V_measured": [],
+        "V_est": [],
+        "residual": [],
+        "obs_residual": [],
+        "flag": []
+    }
 
     for step in range(steps):
         t = step * dt
@@ -29,13 +37,22 @@ def run_simulation(attack_type=None, magnitude=0):
         V_measured = attack.apply(V_real, t)
 
         I_in = controller.compute_current(V_measured)
+
+        V_est = observer.predict(I_in, I_out, dt)
+
         hvdc.step(I_in, I_out, dt)
 
-        residual = V_real - V_measured
+        residual, flag1 = detector.residual_check(V_real, V_measured)
+        obs_residual, flag2 = detector.observer_check(V_est, V_measured)
 
-        V_real_history.append(V_real)
-        V_measured_history.append(V_measured)
-        residual_history.append(residual)
-        time.append(t)
+        flag = flag1 or flag2
 
-    return time, V_real_history, V_measured_history, residual_history
+        results["time"].append(t)
+        results["V_real"].append(V_real)
+        results["V_measured"].append(V_measured)
+        results["V_est"].append(V_est)
+        results["residual"].append(residual)
+        results["obs_residual"].append(obs_residual)
+        results["flag"].append(flag)
+
+    return results

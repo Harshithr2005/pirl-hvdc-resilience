@@ -1,24 +1,28 @@
 import matplotlib.pyplot as plt
 
-def plot_results(time, V_real, V_measured, residual, attack_name):
+def plot_results(results, attack_name):
 
-    plt.figure(figsize=(10,6))
+    time = results["time"]
 
-    # Voltage plot
-    plt.subplot(2,1,1)
-    plt.plot(time, V_real, label="Real Voltage")
-    plt.plot(time, V_measured, linestyle="--", label="Measured Voltage")
-    plt.axhline(400, color="black", linestyle=":", label="Reference")
-    plt.ylabel("Voltage")
+    plt.figure(figsize=(10,8))
+
+    plt.subplot(3,1,1)
+    plt.plot(time, results["V_real"], label="Real")
+    plt.plot(time, results["V_measured"], '--', label="Measured")
+    plt.plot(time, results["V_est"], ':', label="Estimated")
+    plt.legend()
     plt.title(f"Attack: {attack_name}")
+    plt.grid()
+
+    plt.subplot(3,1,2)
+    plt.plot(time, results["residual"], label="Residual")
+    plt.plot(time, results["obs_residual"], label="Observer Residual")
     plt.legend()
     plt.grid()
 
-    # Residual plot
-    plt.subplot(2,1,2)
-    plt.plot(time, residual, color="red")
-    plt.ylabel("Residual (Real - Measured)")
-    plt.xlabel("Time (s)")
+    plt.subplot(3,1,3)
+    plt.plot(time, results["flag"], label="Detection Flag")
+    plt.legend()
     plt.grid()
 
     plt.tight_layout()
