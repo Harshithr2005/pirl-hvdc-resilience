@@ -3,9 +3,10 @@ class DroopController:
 
         self.Vref = 400.0
 
-        self.K1 = 0.05
-        self.K2 = 0.08
-        self.K3 = 0.08
+        # Increased droop gains for better voltage regulation
+        self.K1 = 0.08   # Increased from 0.05
+        self.K2 = 0.12   # Increased from 0.08
+        self.K3 = 0.12   # Increased from 0.08
 
     def compute(self, V_meas):
 

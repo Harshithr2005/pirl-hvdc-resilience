@@ -14,9 +14,9 @@ class MTDCStateSpace:
         L2, R2 = 0.06, 0.06
         L3, R3 = 0.04, 0.04
 
-        K1 = 0.05
-        K2 = 0.08
-        K3 = 0.08
+        K1 = 0.08   # Increased from 0.05
+        K2 = 0.12   # Increased from 0.08
+        K3 = 0.12   # Increased from 0.08
 
         Vref1 = 400.0
         Vref2 = 400.0
