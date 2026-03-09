@@ -46,9 +46,11 @@ class HVDCEnv(gym.Env):
         self.R_nominal = np.array([[1.0]])  # Match base R
         self.Q_attack = np.eye(4) * 1e-2  # Increased when attack detected
         self.R_attack = np.array([[3.0]])  # Increased when attack detected
+        self.Q_strong_attack = np.eye(4) * 1e-1  # For very strong attacks
+        self.R_strong_attack = np.array([[5.0]])  # For very strong attacks
 
-        # Attack configuration - INCREASED magnitude for harder training
-        self.attack = FDIAttack("bias", 15, 2.0, self.dt)  # INCREASED from 12 to 15
+        # Attack configuration - FIXED magnitude for stable training
+        self.attack = FDIAttack("bias", 15, 2.0, self.dt)  # FIXED at 15V
 
         # Detection threshold - SIGNIFICANTLY INCREASED to reduce false positives
         # Chi-square 1 DOF: 6.63 = 99%, 9.21 = 99.9%, 15.1 = 99.99%, 21.0 = 99.999%
@@ -56,7 +58,7 @@ class HVDCEnv(gym.Env):
 
         # Reward weights - FINAL TUNING
         self.w_voltage = 18.0         # REDUCED: Less voltage penalty
-        self.w_physics = 8.0          # MODERATE: Balanced physics enforcement
+        self.w_physics = 10.0         # MODERATE: Balanced physics enforcement
         self.w_smoothness = 0.15      # MODERATE: Some switching penalty
         self.w_recovery = 6.0         # MODERATE: Recovery incentive
 
@@ -67,11 +69,11 @@ class HVDCEnv(gym.Env):
             dtype=np.float32
         )
 
-        # observation space = [y_attack, V_est, residual, alarm, alpha, dVdc, normalized_residual, I1, I2, I3, total_current]
+        # observation space = [y_attack, V_est, residual, alarm, alpha, dVdc, normalized_residual, I1, I2, I3, total_current, attack_estimate]
         self.observation_space = spaces.Box(
             low=-np.inf,
             high=np.inf,
-            shape=(11,),
+            shape=(12,),
             dtype=np.float32
         )
 
@@ -98,7 +100,7 @@ class HVDCEnv(gym.Env):
         self.V_prev = 400.0
         self.alarm_prev = 0  # Initialize for adaptive tuning
 
-        obs = np.zeros(11, dtype=np.float32)
+        obs = np.zeros(12, dtype=np.float32)
 
         return obs, {}
 
@@ -129,14 +131,23 @@ class HVDCEnv(gym.Env):
         sensor_noise = np.random.normal(0, self.measurement_noise_std)
         y_clean = V_true + sensor_noise
         
+        # Curriculum learning: Gradually increase attack difficulty
+        # REMOVED: Fixed attack magnitude for stable training
+
         # Attack injection
         y_attack = self.attack.apply(y_clean, self.step_count)
 
-        # ADAPTIVE KALMAN TUNING: Adjust Q and R based on previous alarm state
-        # When attack is detected (previous step), use higher process noise (more trust in measurement)
-        # and higher measurement noise (less trust in sensor)
-        if hasattr(self, 'alarm_prev') and self.alarm_prev == 1:
-            # Attack detected: increase Q (process uncertainty), increase R (measurement uncertainty)
+        # Kalman Filter: Physics-based state estimation
+        self.kf.predict()
+        residual, S = self.kf.update(y_attack)
+
+        # ADAPTIVE KALMAN TUNING: Adjust Q and R based on estimated attack strength for next step
+        if abs(residual) > 10.0:
+            # Very strong attack: use highest uncertainty
+            self.kf.Q = self.Q_strong_attack
+            self.kf.R = self.R_strong_attack
+        elif abs(residual) > 5.0:
+            # Strong attack detected: increase Q (process uncertainty), increase R (measurement uncertainty)
             self.kf.Q = self.Q_attack
             self.kf.R = self.R_attack
         else:
@@ -144,9 +155,8 @@ class HVDCEnv(gym.Env):
             self.kf.Q = self.Q_nominal
             self.kf.R = self.R_nominal
 
-        # Kalman Filter: Physics-based state estimation
-        self.kf.predict()
-        residual, S = self.kf.update(y_attack)
+        # Attack magnitude estimation feature
+        attack_estimate = residual / (1 - alpha + 1e-3)
 
         # Chi-square detection statistic
         J = (residual ** 2) / S
@@ -188,13 +198,13 @@ class HVDCEnv(gym.Env):
         # Combined physics metric: both voltage residual AND current balance
         combined_physics = physics_inconsistency + 0.5 * current_imbalance
         
-        if combined_physics > 1.5:  # LOWERED threshold since calculation is less sensitive
+        if combined_physics > 1.2:  # MODERATE threshold
             # High inconsistency: measurement is wrong, must use estimate
             physics_penalty = self.w_physics * (1.0 - alpha) * combined_physics
             reward_physics = -physics_penalty  # Penalize low alpha
         else:
             # Low inconsistency: measurement ok, no need to switch
-            physics_penalty = self.w_physics * alpha * 0.1  # Moderate penalty
+            physics_penalty = self.w_physics * alpha * 0.08  # Moderate penalty
             reward_physics = -physics_penalty
 
         # 3. Smoothness reward (prevent rapid alpha oscillations)
@@ -211,7 +221,7 @@ class HVDCEnv(gym.Env):
         current_voltage_error = abs(self.plant.x[0] - 400.0)
         time_factor = 1.0 / (1.0 + 0.001 * self.step_count)  # Bonus decreases over time
         if current_voltage_error < 5.0:  # If recovered to acceptable level
-            recovery_bonus = self.w_recovery * 2.0 * time_factor
+            recovery_bonus = self.w_recovery * 2.0 * time_factor  # Moderate multiplier
         else:
             recovery_bonus = 0.0
         
@@ -262,7 +272,7 @@ class HVDCEnv(gym.Env):
         I1, I2, I3 = self.plant.x[1], self.plant.x[2], self.plant.x[3]
         total_current = I1 + I2 + I3
 
-        # Extended observation space with physics-aware features (11 features)
+        # Extended observation space with physics-aware features (12 features)
         obs = np.array([
             y_attack,                    # 0: Raw measurement
             V_est,                       # 1: Kalman estimate
@@ -274,7 +284,8 @@ class HVDCEnv(gym.Env):
             I1,                          # 7: Converter 1 current
             I2,                          # 8: Converter 2 current
             I3,                          # 9: Converter 3 current
-            total_current                # 10: Total current (physics constraint)
+            total_current,               # 10: Total current (physics constraint)
+            attack_estimate              # 11: Attack magnitude estimation
         ], dtype=np.float32)
 
         # Episode termination: truncate after max steps

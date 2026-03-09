@@ -121,18 +121,18 @@ if __name__ == "__main__":
         "MlpPolicy",
         env,
         verbose=1,
-        learning_rate=0.0003,
+        learning_rate=0.0003,  # Conservative learning rate
         n_steps=2048,
-        batch_size=64,
+        batch_size=64,         # Standard batch size
         n_epochs=10,
         gamma=0.99,
         gae_lambda=0.95,
-        ent_coef=0.01
+        ent_coef=0.01          # Low entropy for stable training
     )
 
-    print("\nTraining for 500,000 timesteps with convergence tracking...")
+    print("\nTraining for 1,000,000 timesteps with convergence tracking...")
     print("Reward includes physics validation component\n")
-    model.learn(total_timesteps=500000, callback=callback)
+    model.learn(total_timesteps=1000000, callback=callback)
 
     print("\nSaving model...")
     model.save("ppo_hvdc_physicsrl")
