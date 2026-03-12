@@ -35,32 +35,31 @@ class HVDCEnv(gym.Env):
         # Measurement matrix (only Vdc is measured)
         self.C = np.array([[1, 0, 0, 0]])
         
-        # Kalman Filter with INCREASED covariances for less sensitivity
-        Q = np.eye(4) * 1e-4  # INCREASED from 1e-5 (more process noise)
-        R = np.array([[1.0]])   # INCREASED from 0.5 (more measurement noise)
+        # Kalman Filter covariances
+        Q = np.eye(4) * 1e-4  # Process noise
+        R = np.array([[1.0]])   # Measurement noise
         
         self.kf = KalmanFilter(self.ss.A_d, self.ss.b_d, self.C, Q, R)
         
-        # Adaptive Kalman tuning parameters - ADJUSTED for new base values
-        self.Q_nominal = np.eye(4) * 1e-4  # Match base Q
-        self.R_nominal = np.array([[1.0]])  # Match base R
-        self.Q_attack = np.eye(4) * 1e-2  # Increased when attack detected
-        self.R_attack = np.array([[3.0]])  # Increased when attack detected
-        self.Q_strong_attack = np.eye(4) * 1e-1  # For very strong attacks
-        self.R_strong_attack = np.array([[5.0]])  # For very strong attacks
+        # Adaptive Kalman tuning parameters
+        self.Q_nominal = np.eye(4) * 1e-4
+        self.R_nominal = np.array([[1.0]])
+        self.Q_attack = np.eye(4) * 1e-2
+        self.R_attack = np.array([[3.0]])
+        self.Q_strong_attack = np.eye(4) * 1e-1
+        self.R_strong_attack = np.array([[5.0]])
 
-        # Attack configuration - FIXED magnitude for stable training
-        self.attack = FDIAttack("bias", 15, 2.0, self.dt)  # FIXED at 15V
+        # Attack configuration
+        self.attack = FDIAttack("bias", 15, 2.0, self.dt)
 
-        # Detection threshold - SIGNIFICANTLY INCREASED to reduce false positives
-        # Chi-square 1 DOF: 6.63 = 99%, 9.21 = 99.9%, 15.1 = 99.99%, 21.0 = 99.999%
-        self.chi_threshold = 15.1  # INCREASED to 99.99% confidence
+        # Detection threshold (Chi-square 1 DOF, 99.99% confidence)
+        self.chi_threshold = 15.1
 
-        # Reward weights - FINAL TUNING
-        self.w_voltage = 18.0         # REDUCED: Less voltage penalty
-        self.w_physics = 10.0         # MODERATE: Balanced physics enforcement
-        self.w_smoothness = 0.15      # MODERATE: Some switching penalty
-        self.w_recovery = 6.0         # MODERATE: Recovery incentive
+        # Reward weights
+        self.w_voltage = 18.0
+        self.w_physics = 10.0
+        self.w_smoothness = 0.15
+        self.w_recovery = 6.0
 
         # action = alpha (blending factor)
         self.action_space = spaces.Box(
@@ -86,7 +85,7 @@ class HVDCEnv(gym.Env):
         self.max_episode_steps = 60000  # 6 seconds at dt=0.0001, enough for attack+recovery
         
         # Environmental realism parameters
-        self.measurement_noise_std = 2.0  # ±2V realistic measurement noise (was 0.5V)
+        self.measurement_noise_std = 2.0  # ±2V realistic measurement noise
         self.wind_variation_magnitude = 0.15  # ±15% power fluctuation
 
     def reset(self, seed=None, options=None):
@@ -106,18 +105,18 @@ class HVDCEnv(gym.Env):
 
     def _compute_physics_consistency_error(self, y_meas, x_est, S):
         """
-        Physics Validation: LESS SENSITIVE calculation
+        Physics Validation: Normalized residual calculation
         """
         if S > 0:
             raw_residual = float(abs(y_meas - x_est) / np.sqrt(S))
         else:
             raw_residual = 0.0
         
-        # REDUCED sensitivity: square root instead of log
-        normalized_residual = np.sqrt(raw_residual)  # Less aggressive than log1p
+        # Square root scaling for bounded residual
+        normalized_residual = np.sqrt(raw_residual)
         
-        # Ensure bounded for stable training
-        return max(0.0, min(normalized_residual, 3.0))  # Reduced max from 4.0
+        # Clamp for stable training
+        return max(0.0, min(normalized_residual, 3.0))
 
     def step(self, action):
 
@@ -127,12 +126,9 @@ class HVDCEnv(gym.Env):
         true_state = self.plant.x
         V_true = true_state[0]
 
-        # Measurement: add REALISTIC sensor noise (±2V, not just 0.5V)
+        # Measurement with sensor noise
         sensor_noise = np.random.normal(0, self.measurement_noise_std)
         y_clean = V_true + sensor_noise
-        
-        # Curriculum learning: Gradually increase attack difficulty
-        # REMOVED: Fixed attack magnitude for stable training
 
         # Attack injection
         y_attack = self.attack.apply(y_clean, self.step_count)
@@ -181,15 +177,11 @@ class HVDCEnv(gym.Env):
             y_attack, V_est, S
         )
         
-        # IMPROVED: Physics penalty is now adaptive
-        # When physics inconsistency is HIGH:
-        #   - Penalize LOW alpha (using wrong measurement)
-        #   - Reward HIGH alpha (trusting estimate)
-        # When physics inconsistency is LOW:
-        #   - Penalize HIGH alpha (unnecessary switching)
-        #   - Reward LOW alpha (using reliable measurement)
+        # Adaptive physics penalty:
+        #   High inconsistency → penalize low alpha (must trust estimate)
+        #   Low inconsistency → penalize high alpha (use reliable measurement)
         
-        # IMPROVED: Add current conservation check to physics penalty
+        # Current conservation check
         # Real HVDC: I1 + I2 + I3 ≈ I_load (current conservation)
         I1, I2, I3 = self.plant.x[1], self.plant.x[2], self.plant.x[3]
         total_current = I1 + I2 + I3
@@ -198,13 +190,13 @@ class HVDCEnv(gym.Env):
         # Combined physics metric: both voltage residual AND current balance
         combined_physics = physics_inconsistency + 0.5 * current_imbalance
         
-        if combined_physics > 1.2:  # MODERATE threshold
+        if combined_physics > 1.2:
             # High inconsistency: measurement is wrong, must use estimate
             physics_penalty = self.w_physics * (1.0 - alpha) * combined_physics
             reward_physics = -physics_penalty  # Penalize low alpha
         else:
             # Low inconsistency: measurement ok, no need to switch
-            physics_penalty = self.w_physics * alpha * 0.08  # Moderate penalty
+            physics_penalty = self.w_physics * alpha * 0.08
             reward_physics = -physics_penalty
 
         # 3. Smoothness reward (prevent rapid alpha oscillations)
@@ -212,22 +204,22 @@ class HVDCEnv(gym.Env):
         reward_smoothness = -self.w_smoothness * alpha_change
 
         # 4. Recovery reward (encourage FAST voltage recovery toward setpoint)
-        # IMPROVED: Add time-based bonus for quick recovery
+        # Time-based bonus for quick recovery
         voltage_recovery = abs(self.V_prev - 400.0) - abs(self.plant.x[0] - 400.0)
         base_recovery = self.w_recovery * max(0.0, voltage_recovery)
         
         # Time-based bonus: stronger reward if recovery happens quickly
-        # This incentivizes fast response, not just eventual recovery
+        # Incentivizes fast response
         current_voltage_error = abs(self.plant.x[0] - 400.0)
         time_factor = 1.0 / (1.0 + 0.001 * self.step_count)  # Bonus decreases over time
-        if current_voltage_error < 5.0:  # If recovered to acceptable level
-            recovery_bonus = self.w_recovery * 2.0 * time_factor  # Moderate multiplier
+        if current_voltage_error < 5.0:
+            recovery_bonus = self.w_recovery * 2.0 * time_factor
         else:
             recovery_bonus = 0.0
         
         reward_recovery = base_recovery + recovery_bonus
 
-        # Intelligent alarm response - MODERATE rewards
+        # Intelligent alarm response
         alarm_response = 0.0
         if alarm == 1:
             # When attack detected, reward trusting estimate
@@ -245,9 +237,7 @@ class HVDCEnv(gym.Env):
             alarm_response
         )
         
-        # IMPORTANT: Normalize rewards for stable training
-        # Without normalization, rewards are ~-1M per episode, destabilizing PPO learning
-        # Divide by 10000 to get reasonable scale: ~-100 per step
+        # Normalize rewards for stable PPO training
         total_reward = total_reward / 10000.0
 
         # Apply blending strategy

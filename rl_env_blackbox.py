@@ -32,21 +32,23 @@ class HVDCEnvBlackBox(gym.Env):
         ss = MTDCStateSpace(self.dt)
 
         C = np.array([[1, 0, 0, 0]])
-        Q = np.eye(4) * 1e-5
-        R = np.array([[0.5]])
+        Q = np.eye(4) * 1e-4
+        R = np.array([[1.0]])
 
         self.kf = KalmanFilter(ss.A_d, ss.b_d, C, Q, R)
 
-        # Adaptive Kalman tuning parameters
-        self.Q_nominal = np.eye(4) * 1e-5
-        self.R_nominal = np.array([[0.5]])
-        self.Q_attack = np.eye(4) * 1e-3
-        self.R_attack = np.array([[2.0]])
+        # Adaptive Kalman tuning parameters (same as PiRL for fair comparison)
+        self.Q_nominal = np.eye(4) * 1e-4
+        self.R_nominal = np.array([[1.0]])
+        self.Q_attack = np.eye(4) * 1e-2
+        self.R_attack = np.array([[3.0]])
+        self.Q_strong_attack = np.eye(4) * 1e-1
+        self.R_strong_attack = np.array([[5.0]])
 
-        self.chi_threshold = 6.63
+        self.chi_threshold = 15.1
 
-        # Attack configuration (same as physics version for fair comparison)
-        self.attack = FDIAttack("bias", 12, 2.0, self.dt)
+        # Attack configuration (same as PiRL for fair comparison)
+        self.attack = FDIAttack("bias", 15, 2.0, self.dt)
 
         # action = alpha
         self.action_space = spaces.Box(
@@ -101,17 +103,20 @@ class HVDCEnvBlackBox(gym.Env):
         y_clean = V_true + np.random.normal(0, self.measurement_noise_std)
         y_attack = self.attack.apply(y_clean, self.step_count)
 
-        # ADAPTIVE KALMAN TUNING: Adjust Q and R based on previous alarm state
-        if self.alarm_prev == 1:
+        # Kalman
+        self.kf.predict()
+        residual, S = self.kf.update(y_attack)
+
+        # Adaptive Kalman tuning based on residual magnitude (same tiers as PiRL)
+        if abs(residual) > 10.0:
+            self.kf.Q = self.Q_strong_attack
+            self.kf.R = self.R_strong_attack
+        elif abs(residual) > 5.0:
             self.kf.Q = self.Q_attack
             self.kf.R = self.R_attack
         else:
             self.kf.Q = self.Q_nominal
             self.kf.R = self.R_nominal
-
-        # Kalman
-        self.kf.predict()
-        residual, S = self.kf.update(y_attack)
 
         J = (residual ** 2) / S
         alarm = 1 if J > self.chi_threshold else 0

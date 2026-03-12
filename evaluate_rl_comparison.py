@@ -96,7 +96,7 @@ def compute_metrics(results, setpoint=400.0, attack_start_step=20000, dt=0.0001,
     pre_attack_error = np.mean(pre_attack) if len(pre_attack) > 0 else 0
     attack_phase_error = np.mean(attack_phase) if len(attack_phase) > 0 else 0
     
-    # IMPROVED: Calculate recovery time from attack onset
+    # Calculate recovery time from attack onset
     recovery_time = np.inf
     if len(attack_phase) > 0:
         # Find first time after attack start when voltage recovers to acceptable level

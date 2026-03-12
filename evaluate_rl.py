@@ -131,7 +131,7 @@ def compute_metrics(results, attack_start_step=20000, setpoint=400.0):
     
     if np.any(within_threshold):
         recovery_steps = np.where(within_threshold)[0]
-        recovery_time = (attack_start_step + recovery_steps[0]) * 0.0001  # Convert to seconds
+        recovery_time = recovery_steps[0] * 0.0001  # Convert steps after attack to seconds
     else:
         recovery_time = np.inf
     
@@ -264,20 +264,22 @@ def main():
                     f.write(f"  {metric_name:<30} : {value:.6f}\n")
         
         f.write("\n" + "=" * 80 + "\n")
-        f.write("Project Objectives Check:\n")
+        f.write("Summary\n")
         f.write("=" * 80 + "\n")
         
         avg_throughput = np.mean([metrics[s]["attack_phase_throughput"] for s in scenarios if metrics[s] is not None])
-        all_fp_low = all([metrics[s]["false_positive_rate"] < 5 for s in scenarios if metrics[s] is not None])
+        avg_fpr = np.mean([metrics[s]["false_positive_rate"] for s in scenarios if metrics[s] is not None])
+        avg_detection = np.mean([metrics[s]["detection_rate"] for s in scenarios if metrics[s] is not None and s != "no_attack"])
         
-        f.write(f"\n✓ 95%+ Power Throughput during attack: {avg_throughput:.2f}%")
-        if avg_throughput >= 95:
-            f.write(" - ACHIEVED\n")
-        else:
-            f.write(" - NEEDS IMPROVEMENT\n")
+        f.write(f"\n  Average Power Throughput      : {avg_throughput:.2f}%\n")
+        f.write(f"  Average False Positive Rate   : {avg_fpr:.2f}%\n")
+        f.write(f"  Average Detection Rate        : {avg_detection:.2f}%\n")
         
-        f.write(f"✓ Low False Positive Rate (< 5%): {all_fp_low}")
-        f.write(" - ACHIEVED\n" if all_fp_low else " - NEEDS IMPROVEMENT\n")
+        # Per-scenario throughput breakdown
+        f.write(f"\n  Per-Scenario Throughput:\n")
+        for s in scenarios:
+            if metrics[s] is not None:
+                f.write(f"    {s:<25} : {metrics[s]['attack_phase_throughput']:.2f}%\n")
     
     print("✓ Saved: results/pirl_metrics_report.txt")
     

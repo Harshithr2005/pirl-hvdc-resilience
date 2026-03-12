@@ -284,7 +284,7 @@ def main():
     
     # Save metrics to file
     print("\nSaving metrics...")
-    with open("results/baseline_pi_metrics.txt", "w") as f:
+    with open("results/baseline_pi_metrics.txt", "w", encoding="utf-8") as f:
         f.write("PI-CONTROLLER BASELINE METRICS\n")
         f.write("=" * 70 + "\n\n")
         for scenario in scenarios:

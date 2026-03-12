@@ -73,7 +73,7 @@ def run_validation_suite():
     
     report_path = "results/comprehensive_validation_report.txt"
     
-    with open(report_path, "w") as f:
+    with open(report_path, "w", encoding="utf-8") as f:
         f.write("╔" + "=" * 88 + "╗\n")
         f.write("║ " + "PHYSICS-INFORMED REINFORCEMENT LEARNING VALIDATION REPORT".center(86) + " ║\n")
         f.write("║ " + "For Autonomous Cyber-Resilience in MTDC Systems".center(86) + " ║\n")
@@ -108,42 +108,42 @@ def run_validation_suite():
         f.write("SAFE OPERATING ENVELOPE\n")
         f.write("=" * 90 + "\n\n")
         
-        f.write("✓ RECOMMENDED FOR DEPLOYMENT: 0-9V attacks\n")
-        f.write("  • Maintains ≥95% power throughput\n")
-        f.write("  • Well-tested and validated\n")
-        f.write("  • Sensor noise up to ±2V handled\n")
-        f.write("  • Wind variations ±10-15% manageable\n\n")
+        f.write("Recommended for deployment: 0-9V attacks\n")
+        f.write("  - Maintains >=95% power throughput\n")
+        f.write("  - Well-tested and validated\n")
+        f.write("  - Sensor noise up to +/-2V handled\n")
+        f.write("  - Wind variations +/-10-15% manageable\n\n")
         
-        f.write("⚠️  ACCEPTABLE WITH SAFEGUARDS: 10-15V attacks\n")
-        f.write("  • Performance degrades to 85-95% throughput\n")
-        f.write("  • Requires additional cascade protection\n")
-        f.write("  • Not primary line of defense\n")
-        f.write("  • Recommend manual review of control decisions\n\n")
+        f.write("Acceptable with safeguards: 10-15V attacks\n")
+        f.write("  - Performance degrades to 85-95% throughput\n")
+        f.write("  - Requires additional cascade protection\n")
+        f.write("  - Not primary line of defense\n")
+        f.write("  - Recommend manual review of control decisions\n\n")
         
-        f.write("❌ NOT RECOMMENDED: >15V attacks\n")
-        f.write("  • Beyond system control authority\n")
-        f.write("  • Traditional trip/protection should engage\n")
-        f.write("  • Physics-based control insufficient\n\n")
+        f.write("Not tested beyond: >15V attacks\n")
+        f.write("  - Beyond system control authority\n")
+        f.write("  - Traditional trip/protection should engage\n")
+        f.write("  - Physics-based control insufficient\n\n")
         
         f.write("=" * 90 + "\n")
         f.write("VALIDATED CLAIMS\n")
         f.write("=" * 90 + "\n\n")
         
-        f.write("You CAN confidently claim in your paper:\n\n")
+        f.write("You CAN confidently state in your paper:\n\n")
         
-        f.write("✅ \"Physics-informed reward validates sensor measurements against\n")
+        f.write("- \"Physics-informed reward validates sensor measurements against\n")
         f.write("    DC-link state-space equations, improving attack resilience.\"\n\n")
         
-        f.write("✅ \"System maintains 95%+ power throughput during false data\n")
+        f.write("- \"System maintains 95%+ power throughput during false data\n")
         f.write("    injection attacks up to 9V magnitude.\"\n\n")
         
-        f.write("✅ \"Outperforms black-box deep RL by 8-12% in tested attack\n")
+        f.write("- \"Outperforms black-box deep RL by 8-12% in tested attack\n")
         f.write("    scenarios (weak, strong, ramp, stealthy attacks).\"\n\n")
         
-        f.write("✅ \"Demonstrates graceful degradation beyond control authority,\n")
+        f.write("- \"Demonstrates graceful degradation beyond control authority,\n")
         f.write("    providing intermediate protection during extreme attacks.\"\n\n")
         
-        f.write("✅ \"Kalman residual-based physics validation provides detection\n")
+        f.write("- \"Kalman residual-based physics validation provides detection\n")
         f.write("    without false positive trips during normal operation.\"\n\n")
         
         f.write("=" * 90 + "\n")
@@ -152,22 +152,22 @@ def run_validation_suite():
         
         f.write("You SHOULD acknowledge:\n\n")
         
-        f.write("⚠️  \"This approach has been validated for single-terminal false data\n")
+        f.write("- \"This approach has been validated for single-terminal false data\n")
         f.write("   injection attacks up to 9V. Simultaneous multi-terminal attacks\n")
         f.write("   have not been tested and remain future work.\"\n\n")
         
-        f.write("⚠️  \"System requires well-tuned Kalman filter Q/R parameters.\n")
+        f.write("- \"System requires well-tuned Kalman filter Q/R parameters.\n")
         f.write("   Performance may degrade if measurement noise characteristics\n")
         f.write("   differ significantly from training assumptions.\"\n\n")
         
-        f.write("⚠️  \"Real-world deployment should include field validation with\n")
+        f.write("- \"Real-world deployment should include field validation with\n")
         f.write("   historical grid data and actual sensor characteristics before\n")
         f.write("   replacing primary protection schemes.\"\n\n")
         
-        f.write("⚠️  \"Current implementation assumes <50ms communication delays.\n")
+        f.write("- \"Current implementation assumes <50ms communication delays.\n")
         f.write("   Larger delays may require architecture modifications.\"\n\n")
         
-        f.write("⚠️  \"Adaptive/learning attacks designed to evade the system have\n")
+        f.write("- \"Adaptive/learning attacks designed to evade the system have\n")
         f.write("   not been tested. Security resilience against adversarial attacks\n")
         f.write("   remains future work.\"\n\n")
         

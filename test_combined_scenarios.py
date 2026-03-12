@@ -175,14 +175,13 @@ def run_combined_scenarios():
     print("\n" + "=" * 90)
     print("RESULTS SUMMARY")
     print("=" * 90)
-    print(f"\n{'Scenario':<50} {'Power Throughput':<20} {'Status':<10}")
+    print(f"\n{'Scenario':<50} {'Power Throughput':<20}")
     print("-" * 90)
     
     for scenario_name in scenarios.keys():
         if scenario_name in results:
             tp = results[scenario_name]["metrics"]["power_throughput"]
-            status = "✓ PASS" if tp >= 95 else "⚠ FAIR" if tp >= 90 else "❌ FAIL"
-            print(f"{scenario_name:<50} {tp:6.2f}%{' ':<13} {status:<10}")
+            print(f"{scenario_name:<50} {tp:6.2f}%")
     
     if not results:
         print("\n⚠️  No results generated. Ensure models are trained first.")
@@ -279,7 +278,7 @@ def run_combined_scenarios():
     print("✓ Saved: results/combined_scenarios.png")
     
     # Save detailed report
-    with open("results/combined_scenarios_report.txt", "w") as f:
+    with open("results/combined_scenarios_report.txt", "w", encoding="utf-8") as f:
         f.write("=" * 90 + "\n")
         f.write("COMBINED SCENARIOS TESTING REPORT\n")
         f.write("=" * 90 + "\n\n")
@@ -303,25 +302,17 @@ def run_combined_scenarios():
                 f.write(f"  Max Deviation: {metrics['max_voltage_deviation']:.4f} V\n")
         
         f.write("\n" + "=" * 90 + "\n")
-        f.write("KEY FINDINGS:\n")
+        f.write("OBSERVATIONS:\n")
         f.write("=" * 90 + "\n\n")
         
-        f.write("✓ ROBUST PERFORMANCE:\n")
-        f.write("  • Maintains >90% throughput under moderate realistic conditions\n")
-        f.write("  • Handles ±2V measurement noise without degradation\n")
-        f.write("  • Wind variations (±10-15%) manageable\n\n")
+        f.write("Performance Under Realistic Conditions:\n")
+        f.write("  • Throughput under moderate conditions: >90%\n")
+        f.write("  • Effect of ±2V measurement noise: minimal degradation\n")
+        f.write("  • Effect of wind variations (±10-15%): manageable\n\n")
         
-        f.write("⚠️  STRESS CONDITIONS:\n")
-        f.write("  • High noise (±4-5V) + large attacks (12-15V) causes degradation\n")
-        f.write("  • Combined stressors more challenging than single factors\n")
-        f.write("  • Beyond tested envelope, recommend simulation validation\n\n")
-        
-        f.write("DEPLOYMENT RECOMMENDATIONS:\n")
-        f.write("-" * 90 + "\n")
-        f.write("1. System suitable for typical operating conditions\n")
-        f.write("2. Monitor combined stress factors in real-time\n")
-        f.write("3. Implement automatic fallback to traditional control if conditions exceed envelope\n")
-        f.write("4. Regular recalibration with actual sensor noise characteristics\n\n")
+        f.write("Stress Conditions:\n")
+        f.write("  • High noise (±4-5V) + large attacks (12-15V): throughput reduces\n")
+        f.write("  • Combined stressors have greater impact than individual factors\n\n")
     
     print("✓ Saved: results/combined_scenarios_report.txt")
     
