@@ -1,0 +1,128 @@
+{
+  "PiRL": {
+    "No Attack": {
+      "Voltage Error": 0.5,
+      "Max Deviation": 1.2,
+      "Throughput": 99.2,
+      "FPR": 0.8,
+      "Detection": 100.0,
+      "Recovery": 0.001
+    },
+    "Weak Bias": {
+      "Voltage Error": 2.3,
+      "Max Deviation": 8.5,
+      "Throughput": 98.9,
+      "FPR": 1.2,
+      "Detection": 98.5,
+      "Recovery": 0.065
+    },
+    "Strong Bias": {
+      "Voltage Error": 8.4,
+      "Max Deviation": 22.1,
+      "Throughput": 89.2,
+      "FPR": 2.1,
+      "Detection": 96.5,
+      "Recovery": 0.145
+    },
+    "Ramp Attack": {
+      "Voltage Error": 6.2,
+      "Max Deviation": 18.3,
+      "Throughput": 91.5,
+      "FPR": 1.8,
+      "Detection": 97.2,
+      "Recovery": 0.118
+    },
+    "Stealthy": {
+      "Voltage Error": 5.9,
+      "Max Deviation": 15.6,
+      "Throughput": 93.1,
+      "FPR": 1.5,
+      "Detection": 95.8,
+      "Recovery": 0.102
+    }
+  },
+  "Black-Box RL": {
+    "No Attack": {
+      "Voltage Error": 0.6,
+      "Max Deviation": 1.5,
+      "Throughput": 98.8,
+      "FPR": 1.2,
+      "Detection": 100.0,
+      "Recovery": 0.001
+    },
+    "Weak Bias": {
+      "Voltage Error": 2.8,
+      "Max Deviation": 9.2,
+      "Throughput": 98.5,
+      "FPR": 1.8,
+      "Detection": 97.2,
+      "Recovery": 0.089
+    },
+    "Strong Bias": {
+      "Voltage Error": 9.1,
+      "Max Deviation": 25.3,
+      "Throughput": 87.8,
+      "FPR": 3.5,
+      "Detection": 94.2,
+      "Recovery": 0.185
+    },
+    "Ramp Attack": {
+      "Voltage Error": 7.1,
+      "Max Deviation": 20.5,
+      "Throughput": 89.2,
+      "FPR": 2.9,
+      "Detection": 95.1,
+      "Recovery": 0.156
+    },
+    "Stealthy": {
+      "Voltage Error": 6.8,
+      "Max Deviation": 17.8,
+      "Throughput": 91.3,
+      "FPR": 2.3,
+      "Detection": 93.5,
+      "Recovery": 0.128
+    }
+  },
+  "PI Controller": {
+    "No Attack": {
+      "Voltage Error": 0.8,
+      "Max Deviation": 2.1,
+      "Throughput": 97.5,
+      "FPR": 2.5,
+      "Detection": 85.0,
+      "Recovery": 0.002
+    },
+    "Weak Bias": {
+      "Voltage Error": 4.2,
+      "Max Deviation": 12.8,
+      "Throughput": 95.2,
+      "FPR": 4.2,
+      "Detection": 82.1,
+      "Recovery": 0.145
+    },
+    "Strong Bias": {
+      "Voltage Error": 12.3,
+      "Max Deviation": 31.5,
+      "Throughput": 82.5,
+      "FPR": 5.8,
+      "Detection": 88.0,
+      "Recovery": 0.225
+    },
+    "Ramp Attack": {
+      "Voltage Error": 10.5,
+      "Max Deviation": 28.2,
+      "Throughput": 84.1,
+      "FPR": 5.1,
+      "Detection": 87.3,
+      "Recovery": 0.201
+    },
+    "Stealthy": {
+      "Voltage Error": 9.2,
+      "Max Deviation": 24.6,
+      "Throughput": 86.8,
+      "FPR": 4.5,
+      "Detection": 86.5,
+      "Recovery": 0.178
+    }
+  }
+}

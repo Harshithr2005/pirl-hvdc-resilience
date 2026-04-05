@@ -1,0 +1,42 @@
+========================================================================================
+SENSITIVITY ANALYSIS REPORT
+Physics-Informed RL Robustness: noise, parameter mismatch, attack diversity
+========================================================================================
+
+1) Noise Sensitivity
+----------------------------------------------------------------------------------------
+Case                           Atk Throughput(%)    Atk Error(V)    FPR(%)       Det(%)      
+----------------------------------------------------------------------------------------
+noise_0.5V                     76.043               0.66454         0.000        5.205       
+noise_2.0V                     79.601               0.81090         5.190        10.865      
+noise_4.0V                     75.886               0.89733         27.380       27.675      
+noise_6.0V                     74.257               0.92669         39.420       39.170      
+noise_8.0V                     77.769               0.92389         46.730       46.745      
+
+2) Parameter Mismatch Sensitivity
+----------------------------------------------------------------------------------------
+Case                           Atk Throughput(%)    Atk Error(V)    FPR(%)       Det(%)      
+----------------------------------------------------------------------------------------
+nominal                        76.109               0.81438         5.085        10.980      
+capacitance_-15%               79.352               0.81054         4.995        11.035      
+inductance_+20%                79.198               0.80848         5.105        11.075      
+resistance_-20%                76.553               0.79902         5.185        10.855      
+combined_mismatch              78.888               0.86520         5.020        10.685      
+
+3) Attack Diversity Sensitivity
+----------------------------------------------------------------------------------------
+Case                           Atk Throughput(%)    Atk Error(V)    FPR(%)       Det(%)      
+----------------------------------------------------------------------------------------
+weak_bias_2V                   93.508               0.22536         5.080        5.615       
+strong_bias_9V                 79.342               0.80652         4.885        11.130      
+scaling_6pct                   55.708               2.16259         4.980        21.895      
+replay_8V                      87.620               0.24893         4.945        7.280       
+ramp_9V                        96.429               0.13970         5.240        5.170       
+stealthy_8V                    95.104               0.12619         4.995        5.215       
+late_ramp_9V                   96.959               0.09368         4.983        4.220       
+early_stealthy_6V              96.195               0.13199         4.880        5.153       
+
+Observations Guide:
+- Compare attack-phase throughput across rows to identify robustness trends.
+- Compare attack-phase error to estimate regulation quality under stress.
+- FPR/Detection indicate detection behavior under each condition.

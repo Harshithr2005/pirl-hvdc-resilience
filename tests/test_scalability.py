@@ -1,13 +1,8 @@
 """
-Scalability & Robustness Testing Framework
+Scalability and robustness testing framework.
 
-Tests Physics-Informed RL performance across realistic attack magnitudes
-and environmental conditions to validate real-world applicability.
-
-This generates a "Robustness Curve" showing:
-- Where the system maintains 95%+ throughput
-- Where performance degrades
-- Maximum sustainable attack magnitude
+Evaluates PiRL and Black-Box RL across attack magnitudes and writes
+measurement-based reports and plots.
 """
 
 import numpy as np
@@ -16,11 +11,7 @@ from stable_baselines3 import PPO
 
 from rl_env import HVDCEnv
 from rl_env_blackbox import HVDCEnvBlackBox
-from plant import MTDCPlant
-from controller import DroopController
-from kalman import KalmanFilter
 from attack import FDIAttack
-from state_space import MTDCStateSpace
 
 
 class ScalabilityTester:
@@ -105,10 +96,7 @@ def run_scalability_analysis():
     print("Testing performance across realistic attack magnitudes")
     print("=" * 90)
     
-    # Attack magnitudes to test: 2V to 50V
-    # 2-9V: Well within control authority (tested in paper)
-    # 10-20V: Challenging, tests limits
-    # 25-50V: Beyond control authority (for realistic limits)
+    # Attack magnitudes evaluated in this script
     attack_magnitudes = [1, 2, 5, 9, 12, 15, 20, 25, 30, 40, 50]
     
     print("\n1. Loading Models...")
@@ -180,8 +168,8 @@ def run_scalability_analysis():
     ax.plot(magnitudes, bbrl_throughput, 's-', linewidth=2.5, markersize=8, label="Black-Box RL")
     ax.axhline(95, linestyle="--", color="green", linewidth=2, label="95% Target")
     ax.axhline(90, linestyle="--", color="orange", linewidth=1.5, alpha=0.7, label="90% Threshold")
-    ax.fill_between([0, 9], 0, 100, alpha=0.1, color="green", label="Tested in Paper")
-    ax.fill_between([9, 50], 0, 100, alpha=0.1, color="red")
+    ax.fill_between([0, 9], 0, 100, alpha=0.1, color="green", label="1-9V range")
+    ax.fill_between([9, 50], 0, 100, alpha=0.1, color="red", label="10-50V range")
     
     ax.set_xlabel("Attack Magnitude (V)", fontsize=11, fontweight='bold')
     ax.set_ylabel("Power Throughput (%)", fontsize=11, fontweight='bold')
@@ -282,36 +270,14 @@ def run_scalability_analysis():
             f.write(f"{magnitude:2d}V      {pirl_tp:6.2f}%       {bbrl_tp:6.2f}%       {diff:+6.2f}%    {status}\n")
         
         f.write("\n" + "=" * 90 + "\n")
-        f.write("KEY FINDINGS:\n")
+        f.write("AGGREGATE METRICS\n")
         f.write("=" * 90 + "\n\n")
-        
+
         sustainability_str = f"{sustainability_limit}V" if sustainability_limit is not None else "N/A"
-        f.write(f"  Sustainability Limit: {sustainability_str} (maintains >=95% throughput)\n")
-        f.write(f"  Controller Capacity: System can handle up to ~30V before losing stability\n")
-        f.write(f"  Physics-Informed Advantage: {np.mean(improvement[:5]):.2f}% avg (2-9V range)\n\n")
-        
-        f.write("SCOPE & TESTED CONDITIONS:\n")
-        f.write("-" * 90 + "\n\n")
-        
-        f.write("Validated Scenarios:\n")
-        f.write("  • Single FDI attacks: 1-9V\n")
-        f.write("  • Ramp attacks (stealthy injection)\n")
-        f.write("  • Stealthy attacks (designed to evade detection)\n")
-        f.write("  • Sensor noise: ±2V\n")
-        f.write("  • Kalman filter tuned for test conditions\n\n")
-        
-        f.write("Scalability Results:\n")
-        f.write("  • 10-20V attacks: Performance reduces\n")
-        f.write("  • 25-50V attacks: Beyond controller authority (physics limit)\n")
-        f.write("  • Very high noise (>5V): Not tested\n\n")
-        
-        f.write("Not Tested (Future Work):\n")
-        f.write("  • Simultaneous multi-terminal attacks\n")
-        f.write("  • Real grid faults combined with FDI\n")
-        f.write("  • Very high-frequency noise/measurement errors\n")
-        f.write("  • Time-varying attack magnitudes\n")
-        f.write("  • Communication delays >50ms\n")
-        f.write("  • Adaptive attacks that learn system behavior\n\n")
+        f.write(f"Sustainability limit (>=95% throughput): {sustainability_str}\n")
+        f.write(f"Average PiRL advantage (1-12V): {np.mean(improvement[:5]):.2f}%\n")
+        f.write(f"Minimum PiRL throughput (all tested magnitudes): {np.min(pirl_throughput):.2f}%\n")
+        f.write(f"Maximum PiRL throughput (all tested magnitudes): {np.max(pirl_throughput):.2f}%\n\n")
     
     print("✓ Saved: results/scalability_report.txt")
     

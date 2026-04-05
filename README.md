@@ -2,6 +2,8 @@
 
 A self-healing framework using Physics-Informed Reinforcement Learning (PiRL) to maintain stability in Multi-Terminal VSC-HVDC systems during False Data Injection Attacks (FDIA).
 
+This repository includes a presentation-ready Streamlit dashboard that summarizes all metrics, comparisons, and robustness results.
+
 ## Overview
 
 Traditional MTDC security relies on "Detection-and-Trip" mechanisms that cause power downtime. This project proposes a **self-healing** approach where an RL agent incorporates DC-link state-space physics directly into its reward function, enabling it to validate sensor data against physical laws and autonomously compensate for malicious signal injection — without shutting down the grid.
@@ -114,6 +116,13 @@ All outputs are saved to `results/`:
 | `combined_scenarios.png` | Multi-factor stress test plots |
 | `combined_scenarios_report.txt` | Combined scenario results |
 | `comprehensive_validation_report.txt` | Full validation summary |
+| `dashboard_overview.png` | Executive KPI bar-chart overview |
+| `performance_heatmaps.png` | Scenario-magnitude throughput heatmaps |
+| `recovery_analysis.png` | Recovery and error-dynamics visualization |
+| `state_trajectories.png` | Plant-state and phase-space behavior |
+| `training_progress.png` | Learning and convergence curves |
+| `metrics_table.png` | Publication-ready metrics table snapshot |
+| `metrics_table.csv` / `metrics_table.json` | Structured exports for dashboard tables |
 
 ## Getting Started
 
@@ -133,10 +142,10 @@ uv sync
 ### Training
 
 ```bash
-# Train Physics-Informed RL agent (1M timesteps)
+# Train Physics-Informed RL agent (1M timesteps, seed-aligned)
 uv run train_rl.py
 
-# Train Black-Box RL baseline (500K timesteps)
+# Train Black-Box RL baseline (1M timesteps, same PPO settings + seed)
 uv run train_rl_blackbox.py
 ```
 
@@ -151,20 +160,49 @@ uv run evaluate_rl_comparison.py
 
 # Full validation suite (scalability + combined scenarios + reports)
 uv run validate_all.py
+
+# Holdout generalization (unseen attack settings)
+uv run tests/test_holdout_generalization.py
 ```
 
 ### Individual Tests
 
 ```bash
 # Scalability across attack magnitudes (1V–50V)
-uv run test_scalability.py
+uv run tests/test_scalability.py
 
 # Combined scenarios (noise + wind + attacks)
-uv run test_combined_scenarios.py
+uv run tests/test_combined_scenarios.py
+
+# Sensitivity studies (noise, parameter mismatch, attack diversity)
+uv run tests/test_sensitivity.py
+
+# Holdout generalization (unseen start times/magnitudes/types)
+uv run tests/test_holdout_generalization.py
 
 # PI-controller baseline comparison
 uv run baseline_pi_controller.py
 ```
+
+### Dashboard (Recommended for Demo / Submission)
+
+```bash
+# Generate dashboard-ready visualizations
+uv run visualizations.py
+
+# Launch Streamlit dashboard
+uv run launch_dashboard.py
+```
+
+Dashboard pages:
+- Dashboard Overview
+- Performance Analysis
+- Scalability & Robustness
+- Recovery Dynamics
+- State-Space Trajectories
+- Training Progress
+- Metrics Table
+- Comparison Tools
 
 ## Project Structure
 
@@ -180,13 +218,19 @@ uv run baseline_pi_controller.py
 ├── train_rl_blackbox.py      # Black-box training script
 ├── evaluate_rl.py            # PiRL evaluation
 ├── evaluate_rl_comparison.py # PiRL vs Black-Box comparison
-├── test_scalability.py       # Scalability analysis
-├── test_combined_scenarios.py# Multi-factor stress testing
 ├── baseline_pi_controller.py # PI-controller baseline
 ├── validate_all.py           # Full validation suite
-├── metrics_tracker.py        # Training metrics tracker
-├── sim_state_space.py        # State-space simulation utilities
+├── visualizations.py         # Generates dashboard figures and metrics tables
+├── ui_dashboard.py           # Streamlit dashboard app
+├── launch_dashboard.py       # Dashboard launcher script
 ├── pyproject.toml            # Dependencies
+├── uv.lock                   # Locked dependency versions
+├── dashboard_requirements.txt # Optional dashboard dependency list
+├── tests/                    # Validation and robustness test modules
+│   ├── test_scalability.py
+│   ├── test_combined_scenarios.py
+│   ├── test_holdout_generalization.py
+│   └── test_sensitivity.py
 └── results/                  # Generated reports and plots
 ```
 
@@ -197,3 +241,6 @@ uv run baseline_pi_controller.py
 - `torch` — Neural network backend
 - `numpy` / `scipy` — Numerical computation
 - `matplotlib` — Plotting
+- `streamlit` — Interactive dashboard UI
+- `plotly` — Interactive charts
+- `pandas` — Table processing and filters

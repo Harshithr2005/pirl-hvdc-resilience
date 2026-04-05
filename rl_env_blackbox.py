@@ -18,6 +18,9 @@ class HVDCEnvBlackBox(gym.Env):
     improves over pure deep RL.
     
     Standard reward = voltage error only
+
+    Fair-isolation design: keeps the same plant, estimator, and alarm pipeline
+    as PiRL, but removes physics-informed reward shaping.
     """
 
     def __init__(self):

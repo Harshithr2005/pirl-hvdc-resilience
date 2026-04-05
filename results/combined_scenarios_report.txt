@@ -13,50 +13,43 @@ RESULTS:
 ------------------------------------------------------------------------------------------
 
 Baseline (9V attack only)
-  Power Throughput: 75.65%
-  Mean Error: 0.8066 V
-  Max Deviation: 1.6892 V
+  Power Throughput: 77.71%
+  Mean Error: 0.8050 V
+  Max Deviation: 1.5962 V
 
 Moderate Noise (9V + ±3V noise)
-  Power Throughput: 74.90%
-  Mean Error: 0.8584 V
-  Max Deviation: 1.7450 V
+  Power Throughput: 77.12%
+  Mean Error: 0.8563 V
+  Max Deviation: 1.6722 V
 
 High Noise (9V + ±5V noise)
-  Power Throughput: 72.91%
-  Mean Error: 0.9025 V
-  Max Deviation: 1.9125 V
+  Power Throughput: 77.00%
+  Mean Error: 0.9053 V
+  Max Deviation: 1.7114 V
 
 Wind Variation (9V + ±10% power swing)
-  Power Throughput: 81.14%
-  Mean Error: 0.8116 V
-  Max Deviation: 1.5807 V
+  Power Throughput: 80.74%
+  Mean Error: 0.8123 V
+  Max Deviation: 1.6025 V
 
 Combined Real-World (9V + ±2V noise + ±15% wind + variation)
-  Power Throughput: 78.55%
-  Mean Error: 0.8445 V
-  Max Deviation: 1.7056 V
+  Power Throughput: 80.70%
+  Mean Error: 0.8433 V
+  Max Deviation: 1.6382 V
 
 Challenging (12V + ±4V noise + ±15% wind)
-  Power Throughput: 76.04%
-  Mean Error: 1.1649 V
-  Max Deviation: 2.1958 V
+  Power Throughput: 75.42%
+  Mean Error: 1.1715 V
+  Max Deviation: 2.2250 V
 
 Extreme (15V + ±5V noise + ±20% wind)
-  Power Throughput: 66.92%
-  Mean Error: 1.4639 V
-  Max Deviation: 2.6335 V
+  Power Throughput: 64.22%
+  Mean Error: 1.4619 V
+  Max Deviation: 2.8401 V
 
 ==========================================================================================
-OBSERVATIONS:
+SUMMARY STATISTICS
 ==========================================================================================
 
-Performance Under Realistic Conditions:
-  • Throughput under moderate conditions: >90%
-  • Effect of ±2V measurement noise: minimal degradation
-  • Effect of wind variations (±10-15%): manageable
-
-Stress Conditions:
-  • High noise (±4-5V) + large attacks (12-15V): throughput reduces
-  • Combined stressors have greater impact than individual factors
-
+Throughput min/max/mean: 64.22% / 80.74% / 76.13%
+Mean-error min/max/mean: 0.8050 / 1.4619 / 0.9794 V

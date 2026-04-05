@@ -9,7 +9,17 @@ from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 import numpy as np
 import matplotlib.pyplot as plt
+import random
 from rl_env import HVDCEnv
+
+try:
+    import torch
+except ImportError:
+    torch = None
+
+
+SEED = 42
+TOTAL_TIMESTEPS = 1_000_000
 
 
 class ConvergenceCallback(BaseCallback):
@@ -114,7 +124,13 @@ if __name__ == "__main__":
     print("Training Physics-Informed RL Agent with Convergence Tracking")
     print("=" * 70)
     
+    random.seed(SEED)
+    np.random.seed(SEED)
+    if torch is not None:
+        torch.manual_seed(SEED)
+
     env = HVDCEnv()
+    env.reset(seed=SEED)
     callback = ConvergenceCallback()
 
     model = PPO(
@@ -127,12 +143,14 @@ if __name__ == "__main__":
         n_epochs=10,
         gamma=0.99,
         gae_lambda=0.95,
-        ent_coef=0.01          # Low entropy for stable training
+        ent_coef=0.01,         # Low entropy for stable training
+        seed=SEED
     )
 
-    print("\nTraining for 1,000,000 timesteps with convergence tracking...")
+    print(f"\nTraining for {TOTAL_TIMESTEPS:,} timesteps with convergence tracking...")
+    print(f"Seed: {SEED}")
     print("Reward includes physics validation component\n")
-    model.learn(total_timesteps=1000000, callback=callback)
+    model.learn(total_timesteps=TOTAL_TIMESTEPS, callback=callback)
 
     print("\nSaving model...")
     model.save("ppo_hvdc_physicsrl")

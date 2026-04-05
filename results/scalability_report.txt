@@ -14,46 +14,24 @@ RESULTS BY ATTACK MAGNITUDE:
 ------------------------------------------------------------------------------------------
 Attack   PiRL Thrpt      BB-RL Thrpt     Advantage    Range          
 ------------------------------------------------------------------------------------------
- 1V       94.67%        95.39%        -0.72%    90-95%
- 2V       93.58%        94.38%        -0.80%    90-95%
- 5V       87.13%        86.68%        +0.45%    70-90%
- 9V       77.75%        76.70%        +1.04%    70-90%
-12V       69.89%        71.41%        -1.52%    <70%
-15V       68.41%        66.31%        +2.10%    <70%
-20V       60.47%        59.08%        +1.40%    <70%
-25V       55.72%        54.19%        +1.53%    <70%
-30V       50.68%        49.99%        +0.69%    <70%
-40V       43.91%        42.27%        +1.65%    <70%
-50V       38.92%        38.11%        +0.80%    <70%
+ 1V       96.67%        94.87%        +1.80%    95%+
+ 2V       92.47%        94.49%        -2.01%    90-95%
+ 5V       83.36%        86.12%        -2.76%    70-90%
+ 9V       78.28%        76.90%        +1.37%    70-90%
+12V       71.59%        70.37%        +1.22%    70-90%
+15V       66.55%        65.10%        +1.45%    <70%
+20V       60.02%        58.33%        +1.70%    <70%
+25V       55.77%        53.63%        +2.14%    <70%
+30V       50.79%        49.15%        +1.64%    <70%
+40V       44.20%        42.66%        +1.54%    <70%
+50V       38.83%        38.25%        +0.58%    <70%
 
 ==========================================================================================
-KEY FINDINGS:
+AGGREGATE METRICS
 ==========================================================================================
 
-  Sustainability Limit: N/A (maintains >=95% throughput)
-  Controller Capacity: System can handle up to ~30V before losing stability
-  Physics-Informed Advantage: -0.31% avg (2-9V range)
-
-SCOPE & TESTED CONDITIONS:
-------------------------------------------------------------------------------------------
-
-Validated Scenarios:
-  • Single FDI attacks: 1-9V
-  • Ramp attacks (stealthy injection)
-  • Stealthy attacks (designed to evade detection)
-  • Sensor noise: ±2V
-  • Kalman filter tuned for test conditions
-
-Scalability Results:
-  • 10-20V attacks: Performance reduces
-  • 25-50V attacks: Beyond controller authority (physics limit)
-  • Very high noise (>5V): Not tested
-
-Not Tested (Future Work):
-  • Simultaneous multi-terminal attacks
-  • Real grid faults combined with FDI
-  • Very high-frequency noise/measurement errors
-  • Time-varying attack magnitudes
-  • Communication delays >50ms
-  • Adaptive attacks that learn system behavior
+Sustainability limit (>=95% throughput): 1V
+Average PiRL advantage (1-12V): -0.08%
+Minimum PiRL throughput (all tested magnitudes): 38.83%
+Maximum PiRL throughput (all tested magnitudes): 96.67%
 

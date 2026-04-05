@@ -1,0 +1,26 @@
+"""
+Dashboard UI Dependencies
+
+Install with:
+    pip install -r dashboard_requirements.txt
+
+Or let launch_dashboard.py install automatically
+"""
+
+# Web UI Framework
+streamlit==1.28.0
+
+# Interactive Visualization
+plotly==5.17.0
+
+# Data Manipulation
+pandas==2.1.0
+
+# Image Handling
+Pillow==10.0.0
+
+# Already installed (from project dependencies)
+# numpy
+# matplotlib
+# torch
+# stable-baselines3

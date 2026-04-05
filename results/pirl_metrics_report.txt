@@ -5,61 +5,61 @@ Physics-Informed RL Agent - Performance Report
 
 NO_ATTACK
 --------------------------------------------------------------------------------
-  mean_voltage_error             : 0.086527
-  max_voltage_deviation          : 0.262053
-  pre_attack_error               : 0.077628
-  attack_phase_error             : 0.090976
-  power_throughput               : 93.482629
-  attack_phase_throughput        : 93.510175
-  false_positive_rate            : 5.150000
-  detection_rate                 : 5.132500
+  mean_voltage_error             : 0.073842
+  max_voltage_deviation          : 0.166273
+  pre_attack_error               : 0.074245
+  attack_phase_error             : 0.073640
+  power_throughput               : 96.374100
+  attack_phase_throughput        : 96.377333
+  false_positive_rate            : 5.105000
+  detection_rate                 : 5.035000
   recovery_time_sec              : 0.000000
 
 WEAK_BIAS
 --------------------------------------------------------------------------------
-  mean_voltage_error             : 0.174209
-  max_voltage_deviation          : 0.375776
-  pre_attack_error               : 0.073498
-  attack_phase_error             : 0.224565
-  power_throughput               : 95.290655
-  attack_phase_throughput        : 95.281967
-  false_positive_rate            : 4.735000
-  detection_rate                 : 5.690000
+  mean_voltage_error             : 0.172946
+  max_voltage_deviation          : 0.395013
+  pre_attack_error               : 0.074245
+  attack_phase_error             : 0.222297
+  power_throughput               : 94.309957
+  attack_phase_throughput        : 94.287686
+  false_positive_rate            : 5.105000
+  detection_rate                 : 5.725000
   recovery_time_sec              : 0.000000
 
 STRONG_BIAS
 --------------------------------------------------------------------------------
-  mean_voltage_error             : 0.562729
-  max_voltage_deviation          : 1.552937
-  pre_attack_error               : 0.073966
-  attack_phase_error             : 0.807110
-  power_throughput               : 78.447022
-  attack_phase_throughput        : 78.359680
-  false_positive_rate            : 5.260000
-  detection_rate                 : 10.947500
+  mean_voltage_error             : 0.561433
+  max_voltage_deviation          : 1.596197
+  pre_attack_error               : 0.074245
+  attack_phase_error             : 0.805026
+  power_throughput               : 77.808668
+  attack_phase_throughput        : 77.706838
+  false_positive_rate            : 5.105000
+  detection_rate                 : 11.000000
   recovery_time_sec              : 0.000000
 
 RAMP_ATTACK
 --------------------------------------------------------------------------------
-  mean_voltage_error             : 0.163451
-  max_voltage_deviation          : 0.442904
-  pre_attack_error               : 0.074330
-  attack_phase_error             : 0.208012
-  power_throughput               : 94.540806
-  attack_phase_throughput        : 94.519898
-  false_positive_rate            : 4.920000
-  detection_rate                 : 5.510000
+  mean_voltage_error             : 0.163958
+  max_voltage_deviation          : 0.425656
+  pre_attack_error               : 0.074245
+  attack_phase_error             : 0.208815
+  power_throughput               : 96.112255
+  attack_phase_throughput        : 96.082950
+  false_positive_rate            : 5.105000
+  detection_rate                 : 5.630000
   recovery_time_sec              : 0.000000
 
 STEALTHY_ATTACK
 --------------------------------------------------------------------------------
-  mean_voltage_error             : 0.143527
-  max_voltage_deviation          : 0.317172
-  pre_attack_error               : 0.072181
-  attack_phase_error             : 0.179200
-  power_throughput               : 96.779301
-  attack_phase_throughput        : 96.759174
-  false_positive_rate            : 5.200000
+  mean_voltage_error             : 0.142785
+  max_voltage_deviation          : 0.353633
+  pre_attack_error               : 0.074245
+  attack_phase_error             : 0.177055
+  power_throughput               : 96.157854
+  attack_phase_throughput        : 96.136858
+  false_positive_rate            : 5.105000
   detection_rate                 : 5.442500
   recovery_time_sec              : 0.000000
 
@@ -67,13 +67,13 @@ STEALTHY_ATTACK
 Summary
 ================================================================================
 
-  Average Power Throughput      : 91.69%
-  Average False Positive Rate   : 5.05%
-  Average Detection Rate        : 6.90%
+  Average Power Throughput      : 92.12%
+  Average False Positive Rate   : 5.10%
+  Average Detection Rate        : 6.95%
 
   Per-Scenario Throughput:
-    no_attack                 : 93.51%
-    weak_bias                 : 95.28%
-    strong_bias               : 78.36%
-    ramp_attack               : 94.52%
-    stealthy_attack           : 96.76%
+    no_attack                 : 96.38%
+    weak_bias                 : 94.29%
+    strong_bias               : 77.71%
+    ramp_attack               : 96.08%
+    stealthy_attack           : 96.14%

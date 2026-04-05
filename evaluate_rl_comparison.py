@@ -1,12 +1,10 @@
 """
-Comprehensive Benchmark Comparison
+Comprehensive benchmark comparison.
 
 Compares three approaches:
 1. Physics-Informed RL (PiRL)
-2. Black-Box RL  
+2. Black-Box RL
 3. Traditional PI-Controller
-
-Shows why physics-informed reward design is superior.
 """
 
 import numpy as np
@@ -15,11 +13,7 @@ from stable_baselines3 import PPO
 
 from rl_env import HVDCEnv
 from rl_env_blackbox import HVDCEnvBlackBox
-from plant import MTDCPlant
-from controller import DroopController
-from kalman import KalmanFilter
-from attack import FDIAttack, create_attack_scenario
-from state_space import MTDCStateSpace
+from attack import create_attack_scenario
 
 
 class RLAgentEvaluator:

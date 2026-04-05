@@ -1,0 +1,38 @@
+PI-CONTROLLER BASELINE METRICS
+======================================================================
+
+
+NO_ATTACK
+----------------------------------------------------------------------
+  mean_voltage_error: 0.073230
+  max_voltage_deviation: 0.144393
+  power_throughput: 97.468553
+  response_time_sec: 6.000000
+
+WEAK_BIAS
+----------------------------------------------------------------------
+  mean_voltage_error: 0.202085
+  max_voltage_deviation: 0.460356
+  power_throughput: 93.401901
+  response_time_sec: 2.000000
+
+STRONG_BIAS
+----------------------------------------------------------------------
+  mean_voltage_error: 0.310753
+  max_voltage_deviation: 1.212874
+  power_throughput: 76.713573
+  response_time_sec: 2.000000
+
+RAMP_ATTACK
+----------------------------------------------------------------------
+  mean_voltage_error: 0.167144
+  max_voltage_deviation: 0.358523
+  power_throughput: 97.280283
+  response_time_sec: 5.148800
+
+STEALTHY_ATTACK
+----------------------------------------------------------------------
+  mean_voltage_error: 0.162790
+  max_voltage_deviation: 0.340918
+  power_throughput: 97.422613
+  response_time_sec: 6.000000

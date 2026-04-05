@@ -1,11 +1,7 @@
 """
-Combined Scenarios Testing
+Combined scenarios testing.
 
-Tests realistic combinations of:
-- FDI attacks
-- Environmental noise
-- Wind power variations
-- Communication delays
+Evaluates PiRL performance under combined attack, noise, and wind-variation settings.
 """
 
 import numpy as np
@@ -13,11 +9,7 @@ import matplotlib.pyplot as plt
 from stable_baselines3 import PPO
 
 from rl_env import HVDCEnv
-from plant import MTDCPlant
-from controller import DroopController
-from kalman import KalmanFilter
 from attack import FDIAttack
-from state_space import MTDCStateSpace
 
 
 def test_combined_scenario(scenario_name, config, num_steps=60000):
@@ -302,17 +294,17 @@ def run_combined_scenarios():
                 f.write(f"  Max Deviation: {metrics['max_voltage_deviation']:.4f} V\n")
         
         f.write("\n" + "=" * 90 + "\n")
-        f.write("OBSERVATIONS:\n")
+        f.write("SUMMARY STATISTICS\n")
         f.write("=" * 90 + "\n\n")
-        
-        f.write("Performance Under Realistic Conditions:\n")
-        f.write("  • Throughput under moderate conditions: >90%\n")
-        f.write("  • Effect of ±2V measurement noise: minimal degradation\n")
-        f.write("  • Effect of wind variations (±10-15%): manageable\n\n")
-        
-        f.write("Stress Conditions:\n")
-        f.write("  • High noise (±4-5V) + large attacks (12-15V): throughput reduces\n")
-        f.write("  • Combined stressors have greater impact than individual factors\n\n")
+
+        throughputs = [results[s]["metrics"]["power_throughput"] for s in scenarios if s in results]
+        errors = [results[s]["metrics"]["mean_voltage_error"] for s in scenarios if s in results]
+
+        if throughputs:
+            f.write(f"Throughput min/max/mean: {np.min(throughputs):.2f}% / {np.max(throughputs):.2f}% / {np.mean(throughputs):.2f}%\n")
+        if errors:
+            f.write(f"Mean-error min/max/mean: {np.min(errors):.4f} / {np.max(errors):.4f} / {np.mean(errors):.4f} V\n")
+
     
     print("✓ Saved: results/combined_scenarios_report.txt")
     
